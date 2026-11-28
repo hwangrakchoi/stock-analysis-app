@@ -201,7 +201,7 @@ function Chart({ chart, dates, values, active, setActive }) {
   const tick = chart.tick ?? ((v) => `${v}`.replace('-', '−'))
 
   return (
-    <article className={`card ${chart.type === 'line' ? 'wide' : ''}`}>
+    <article className="card">
       <header>
         <div>
           <h2>{chart.title}</h2>
@@ -342,7 +342,8 @@ const DataTable = memo(function DataTable({ dates, metrics }) {
 function App() {
   const [rows, setRows] = useState(null)
   const [error, setError] = useState(null)
-  const [range, setRange] = useState({ start: null, end: null }) // null until edited
+  const [draft, setDraft] = useState({}) // dates being edited in the form
+  const [range, setRange] = useState({}) // dates applied to the charts; empty = all data
   const [tableOpen, setTableOpen] = useState(false)
   const [active, setActive] = useState(null) // hovered day, shared by every chart
 
@@ -362,9 +363,8 @@ function App() {
 
   const { dates, metrics } = useMemo(() => {
     if (!rows) return { dates: [], metrics: null }
-    // A cleared input leaves that side of the range open
-    const start = range.start || rows[0]?.date
-    const end = range.end || rows.at(-1)?.date
+    const start = range.start ?? rows[0]?.date
+    const end = range.end ?? rows.at(-1)?.date
     const dates = rows.map((row) => row.date).filter((date) => date >= start && date <= end)
     if (dates.length === 0) return { dates, metrics: null }
     const from = rows.findIndex((row) => row.date === dates[0])
@@ -377,14 +377,20 @@ function App() {
 
   const first = rows[0].date
   const last = rows.at(-1).date
-  const start = range.start ?? first
-  const end = range.end ?? last
-  const reversed = start && end && start > end
+  const start = draft.start ?? first
+  const end = draft.end ?? last
+  const unchanged = start === (range.start ?? first) && end === (range.end ?? last)
 
-  const onRangeChange = (event) => {
+  const onDateChange = (event) => {
     const { name, value } = event.target
+    setDraft((current) => ({ ...current, [name]: value }))
+  }
+  // The browser only submits when both dates are filled in and in order
+  const onSubmit = (event) => {
+    event.preventDefault()
+    if (unchanged) return
     setActive(null)
-    setRange((current) => ({ ...current, [name]: value }))
+    setRange({ start, end })
   }
 
   return (
@@ -399,16 +405,17 @@ function App() {
             </p>
           )}
         </div>
-        <div className="date-range" role="group" aria-label="Date range">
+        <form className="date-range" aria-label="Date range" onSubmit={onSubmit}>
           <label>
             Start date
-            <input type="date" name="start" value={start} min={first} max={end || last} onChange={onRangeChange} />
+            <input type="date" name="start" value={start} min={first} max={end || last} onChange={onDateChange} required />
           </label>
           <label>
             End date
-            <input type="date" name="end" value={end} min={start || first} max={last} onChange={onRangeChange} />
+            <input type="date" name="end" value={end} min={start || first} max={last} onChange={onDateChange} required />
           </label>
-        </div>
+          <button type="submit" disabled={unchanged}>Apply</button>
+        </form>
       </header>
 
       {metrics ? (
@@ -435,7 +442,7 @@ function App() {
         </>
       ) : (
         <p className="message" role="status">
-          {reversed ? 'The start date must be on or before the end date.' : 'No trading days in this range.'}
+          No trading days in this range.
         </p>
       )}
     </main>

@@ -50,7 +50,8 @@
     gap: 8px 16px;
   }
 
-  input {
+  input,
+  button {
     font: inherit;
     color: var(--text-h);
     background: var(--bg);
@@ -58,27 +59,28 @@
     border-radius: 6px;
     padding: 6px 8px;
   }
+
+  button {
+    padding: 6px 14px;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
 }
 
 .charts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-
-  @media (max-width: 800px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .card {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px;
-
-  &.wide,
-  &:last-child {
-    grid-column: 1 / -1;
-  }
 
   header {
     display: flex;
