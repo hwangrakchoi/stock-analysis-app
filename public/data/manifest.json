@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "datasets": [
+    {
+      "id": "spy_data",
+      "file": "spy_data.json",
+      "format": "json",
+      "symbol": "SPY",
+      "label": "SPY",
+      "currency": "USD",
+      "calendar": "XNYS",
+      "adjustment": null,
+      "first": "1993-01-29",
+      "last": "2026-11-27",
+      "rows": 8516,
+      "sha256": "3f8a9b961958e3f15ca21d8ad615ee3570d9be2d652e710c134760bbb2da75c5"
+    }
+  ]
+}
